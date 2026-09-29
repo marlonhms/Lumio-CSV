@@ -12,6 +12,7 @@ const testSuites = [
   'test_vsync_and_theme_scrollbars.js',
   'test_filter_hub.js',
   'test_encoding_and_accents.js',
+  'test_view_mode_and_column_actions.js',
   'test_in_browser.js'
 ];
 

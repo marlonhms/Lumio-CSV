@@ -16,7 +16,7 @@ console.log('Test 1: Testing auto-detection and decoding of Windows-1252 CONFIGP
 assert.ok(fs.existsSync(configPistaPath), 'CONFIGPISTA.csv must exist in docs folder');
 
 const configPistaBuf = fs.readFileSync(configPistaPath);
-const decodedPista = CsvEngine.detectAndDecodeBuffer(configPistaBuf.buffer);
+const decodedPista = CsvEngine.detectAndDecodeBuffer(configPistaBuf);
 
 assert.strictEqual(decodedPista.encoding, 'windows-1252', 'Encoding for CONFIGPISTA.csv must be detected as windows-1252');
 assert.ok(!decodedPista.text.includes('\ufffd'), 'Decoded text must NOT contain any replacement character (\\uFFFD)');
@@ -42,7 +42,7 @@ console.log(`✔ Windows-1252 auto-detected with ${totalNaoRows} clean 'NÃO' ce
 // Test 2: Standard UTF-8 file (sample_data.csv)
 console.log('Test 2: Testing auto-detection of UTF-8 file (sample_data.csv)...');
 const sampleBuf = fs.readFileSync(sampleDataPath);
-const decodedSample = CsvEngine.detectAndDecodeBuffer(sampleBuf.buffer);
+const decodedSample = CsvEngine.detectAndDecodeBuffer(sampleBuf);
 
 assert.strictEqual(decodedSample.encoding, 'utf-8', 'Encoding for sample_data.csv must be detected as utf-8');
 assert.ok(!decodedSample.text.includes('\ufffd'), 'sample_data.csv must NOT have replacement characters');

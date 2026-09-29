@@ -31,6 +31,7 @@
     ruleLogic: 'AND',
     currentPage: 1,
     pageSize: 50,
+    previousPageSize: 50,
     filteredData: [],
     selectedRowIds: new Set(),
     inspectedRowIndex: -1,
@@ -121,6 +122,8 @@ PED-1030;João Pedro Esteves;joao.esteves@email.com;02/03/2026;Hardware;Gabinete
     metricEmptyCells: document.getElementById('metricEmptyCells'),
 
     btnAutoFitAll: document.getElementById('btnAutoFitAll'),
+    btnToggleViewMode: document.getElementById('btnToggleViewMode'),
+    labelViewMode: document.getElementById('labelViewMode'),
     btnOpenFilterModal: document.getElementById('btnOpenFilterModal') || document.getElementById('btnOpenAdvFilter'),
     btnToggleQuickFilters: document.getElementById('btnToggleQuickFilters'),
     btnOpenAdvFilter: document.getElementById('btnOpenFilterModal') || document.getElementById('btnOpenAdvFilter'),
@@ -370,6 +373,7 @@ PED-1030;João Pedro Esteves;joao.esteves@email.com;02/03/2026;Hardware;Gabinete
     renderTableHeader();
     renderTableBody();
     updateMetrics();
+    updateViewModeUI();
 
     const ms = tStart ? Math.round(performance.now() - tStart) : 0;
     const countStr = state.data.length.toLocaleString('pt-BR');
@@ -848,33 +852,33 @@ PED-1030;João Pedro Esteves;joao.esteves@email.com;02/03/2026;Hardware;Gabinete
             <span class="th-title" title="${escapeHtml(header)}">${escapeHtml(header)}</span>
             <span class="th-sort-icon ${isSorted ? 'active' : ''}">${sortArrow}</span>
           </div>
-          <div class="th-col-actions">
-            <button class="th-action-btn ${isCentered ? 'active-align' : ''}" data-align="${escapeHtml(header)}" title="${isCentered ? 'Centralizado (clique para restaurar alinhamento)' : 'Centralizar conteúdo desta coluna'}">
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
-                <line x1="4" y1="6" x2="20" y2="6"></line>
-                <line x1="7" y1="12" x2="17" y2="12"></line>
-                <line x1="5" y1="18" x2="19" y2="18"></line>
-              </svg>
-            </button>
-            <button class="th-action-btn" data-autofit="${escapeHtml(header)}" title="Auto-Fit (Ajustar largura inteligente)">
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
-              </svg>
-            </button>
-            <button class="th-action-btn" data-hide="${escapeHtml(header)}" title="Ocultar coluna &quot;${escapeHtml(header)}&quot;">
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
-                <line x1="1" y1="1" x2="23" y2="23"></line>
-              </svg>
-            </button>
-            <button class="th-action-btn" data-stats="${escapeHtml(header)}" title="Estatísticas e Perfil desta coluna">
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <line x1="18" y1="20" x2="18" y2="10"></line>
-                <line x1="12" y1="20" x2="12" y2="4"></line>
-                <line x1="6" y1="20" x2="6" y2="14"></line>
-              </svg>
-            </button>
-          </div>
+        </div>
+        <div class="th-col-actions">
+          <button class="th-action-btn ${isCentered ? 'active-align' : ''}" data-align="${escapeHtml(header)}" title="${isCentered ? 'Centralizado (clique para restaurar alinhamento)' : 'Centralizar conteúdo desta coluna'}">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <line x1="4" y1="6" x2="20" y2="6"></line>
+              <line x1="7" y1="12" x2="17" y2="12"></line>
+              <line x1="5" y1="18" x2="19" y2="18"></line>
+            </svg>
+          </button>
+          <button class="th-action-btn" data-autofit="${escapeHtml(header)}" title="Auto-Fit (Ajustar largura inteligente)">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+            </svg>
+          </button>
+          <button class="th-action-btn" data-hide="${escapeHtml(header)}" title="Ocultar coluna &quot;${escapeHtml(header)}&quot;">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+              <line x1="1" y1="1" x2="23" y2="23"></line>
+            </svg>
+          </button>
+          <button class="th-action-btn" data-stats="${escapeHtml(header)}" title="Estatísticas e Perfil desta coluna">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="20" x2="18" y2="10"></line>
+              <line x1="12" y1="20" x2="12" y2="4"></line>
+              <line x1="6" y1="20" x2="6" y2="14"></line>
+            </svg>
+          </button>
         </div>
         <div class="col-resizer" data-resizer-col="${escapeHtml(header)}" title="Arraste para redimensionar • Duplo clique para Auto-Fit" draggable="false"></div>
       `;
@@ -1320,11 +1324,11 @@ PED-1030;João Pedro Esteves;joao.esteves@email.com;02/03/2026;Hardware;Gabinete
     tdSelect.innerHTML = `<input type="checkbox" class="custom-checkbox row-select-checkbox" ${isSelected ? 'checked' : ''}>`;
     tr.appendChild(tdSelect);
 
-    // Index Column
+    // Index Column (Sequential display with original CSV row reference in tooltip)
     const tdIdx = document.createElement('td');
     tdIdx.className = 'col-index';
-    tdIdx.textContent = (row.__rowId !== undefined) ? row.__rowId : (globalRowIdx + 1);
-    tdIdx.title = 'Clique duas vezes no número para inspecionar registro completo';
+    tdIdx.textContent = (globalRowIdx + 1);
+    tdIdx.title = `Linha #${globalRowIdx + 1} (Registro original no CSV: #${row.__rowId || (globalRowIdx + 1)}) • Clique duplo para inspecionar`;
     tr.appendChild(tdIdx);
 
     // Data Cells
@@ -1728,15 +1732,63 @@ PED-1030;João Pedro Esteves;joao.esteves@email.com;02/03/2026;Hardware;Gabinete
       const size = Number(state.pageSize);
       start = total > 0 ? (state.currentPage - 1) * size + 1 : 0;
       end = Math.min(start + size - 1, total);
+
+      elements.paginationSummary.textContent = `Mostrando ${start.toLocaleString('pt-BR')}-${end.toLocaleString('pt-BR')} de ${total.toLocaleString('pt-BR')} registros`;
+      elements.pageIndicator.textContent = `Página ${state.currentPage} de ${totalPages}`;
+
+      elements.btnFirstPage.disabled = state.currentPage <= 1;
+      elements.btnPrevPage.disabled = state.currentPage <= 1;
+      elements.btnNextPage.disabled = state.currentPage >= totalPages;
+      elements.btnLastPage.disabled = state.currentPage >= totalPages;
+    } else {
+      elements.paginationSummary.textContent = `Mostrando todos os ${total.toLocaleString('pt-BR')} registros (tela única)`;
+      elements.pageIndicator.textContent = `Tela Única (${total.toLocaleString('pt-BR')} linhas)`;
+
+      elements.btnFirstPage.disabled = true;
+      elements.btnPrevPage.disabled = true;
+      elements.btnNextPage.disabled = true;
+      elements.btnLastPage.disabled = true;
+    }
+  }
+
+  /**
+   * Update View Mode Toggle UI (Single Screen vs Paginated)
+   */
+  function updateViewModeUI() {
+    if (!elements.btnToggleViewMode || !elements.labelViewMode) return;
+    const isSingle = state.pageSize === 'all';
+    elements.btnToggleViewMode.classList.toggle('active', isSingle);
+
+    if (isSingle) {
+      const prevSize = state.previousPageSize || 50;
+      elements.labelViewMode.textContent = `Modo Páginas (${prevSize})`;
+      elements.btnToggleViewMode.title = `Alternar para visualização paginada (${prevSize} linhas por página)`;
+    } else {
+      elements.labelViewMode.textContent = 'Ver Tudo (Tela Única)';
+      elements.btnToggleViewMode.title = 'Alternar para tela única (visualizar todas as linhas em uma tela só)';
     }
 
-    elements.paginationSummary.textContent = `Mostrando ${start.toLocaleString('pt-BR')}-${end.toLocaleString('pt-BR')} de ${total.toLocaleString('pt-BR')} registros`;
-    elements.pageIndicator.textContent = `Página ${state.currentPage} de ${totalPages}`;
+    if (elements.selectPageSize && elements.selectPageSize.value !== String(state.pageSize)) {
+      elements.selectPageSize.value = String(state.pageSize);
+    }
+  }
 
-    elements.btnFirstPage.disabled = state.currentPage <= 1;
-    elements.btnPrevPage.disabled = state.currentPage <= 1;
-    elements.btnNextPage.disabled = state.currentPage >= totalPages;
-    elements.btnLastPage.disabled = state.currentPage >= totalPages;
+  /**
+   * Toggle between Paginated and Single Continuous Screen View
+   */
+  function toggleViewMode() {
+    if (state.pageSize === 'all') {
+      state.pageSize = state.previousPageSize || 50;
+    } else {
+      state.previousPageSize = Number(state.pageSize) || 50;
+      state.pageSize = 'all';
+    }
+    state.currentPage = 1;
+    updateViewModeUI();
+    renderTableBody();
+    showToast(state.pageSize === 'all'
+      ? 'Modo Tela Única ativado: visualizando todos os registros.'
+      : `Modo Páginas ativado: ${state.pageSize} registros por página.`);
   }
 
   /**
@@ -2296,6 +2348,10 @@ PED-1030;João Pedro Esteves;joao.esteves@email.com;02/03/2026;Hardware;Gabinete
       });
     }
 
+    if (elements.btnToggleViewMode) {
+      elements.btnToggleViewMode.addEventListener('click', toggleViewMode);
+    }
+
     if (elements.btnModalAutoFitAll) {
       elements.btnModalAutoFitAll.addEventListener('click', () => {
         autoFitAllColumns();
@@ -2379,8 +2435,13 @@ PED-1030;João Pedro Esteves;joao.esteves@email.com;02/03/2026;Hardware;Gabinete
 
     // Page size change
     elements.selectPageSize.addEventListener('change', (e) => {
-      state.pageSize = e.target.value;
+      const val = e.target.value;
+      if (val !== 'all') {
+        state.previousPageSize = Number(val);
+      }
+      state.pageSize = val;
       state.currentPage = 1;
+      updateViewModeUI();
       renderTableBody();
     });
 

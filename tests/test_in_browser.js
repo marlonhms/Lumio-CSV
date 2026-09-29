@@ -407,7 +407,65 @@ async function main() {
       throw new Error(`Encoding & accents browser verification failed: ${JSON.stringify(ebTest)}`);
     }
 
-    console.log('✔ Headless browser test (CSV, PWA, Excel, Filter Hub & Accents) passed successfully!');
+    // Test 7: View Mode Toggle (Single Screen vs Paginated)
+    const viewModeBrowserTest = await send('Runtime.evaluate', {
+      expression: `
+        (function() {
+          const btnToggle = document.getElementById('btnToggleViewMode');
+          const label = document.getElementById('labelViewMode');
+          const selectPage = document.getElementById('selectPageSize');
+          const paginationSummary = document.getElementById('paginationSummary');
+          const pageIndicator = document.getElementById('pageIndicator');
+          const btnNext = document.getElementById('btnNextPage');
+
+          if (!btnToggle || !label || !selectPage) {
+            return { ok: false, reason: 'View mode elements missing' };
+          }
+
+          const initialText = label.textContent.trim();
+          const initialPageSize = selectPage.value;
+
+          // 1. Toggle to Single Screen
+          btnToggle.click();
+          const isSingleActive = btnToggle.classList.contains('active');
+          const singleLabel = label.textContent.trim();
+          const singlePageVal = selectPage.value;
+          const summarySingle = paginationSummary.textContent;
+          const indicatorSingle = pageIndicator.textContent;
+          const nextDisabled = btnNext.disabled;
+
+          // 2. Toggle back to Paginated
+          btnToggle.click();
+          const isSingleActiveAfter = btnToggle.classList.contains('active');
+          const paginatedLabel = label.textContent.trim();
+          const paginatedPageVal = selectPage.value;
+
+          return {
+            ok: true,
+            initialText,
+            initialPageSize,
+            isSingleActive,
+            singleLabel,
+            singlePageVal,
+            summarySingle,
+            indicatorSingle,
+            nextDisabled,
+            isSingleActiveAfter,
+            paginatedLabel,
+            paginatedPageVal
+          };
+        })()
+      `,
+      returnByValue: true
+    });
+
+    console.log('View mode browser test results:', viewModeBrowserTest.result.value);
+    const vmTest = viewModeBrowserTest.result.value;
+    if (!vmTest || !vmTest.ok || !vmTest.isSingleActive || vmTest.singlePageVal !== 'all' || !vmTest.nextDisabled || vmTest.isSingleActiveAfter) {
+      throw new Error(`View mode browser verification failed: ${JSON.stringify(vmTest)}`);
+    }
+
+    console.log('✔ Headless browser test (CSV, PWA, Excel, Filter Hub, Accents & View Mode) passed successfully!');
   } finally {
     if (ws && ws.readyState === 1) {
       try { ws.close(); } catch (e) {}
