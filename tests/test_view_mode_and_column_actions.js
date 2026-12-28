@@ -44,8 +44,8 @@ console.log('✔ View mode toggle and single-screen pagination handling verified
 
 // Test 5: Verify package.json and sw.js version consistency
 console.log('Test 5: Checking package.json version and Service Worker cache name...');
-assert.strictEqual(pkgJson.version, '1.2.1', 'package.json version must be 1.2.1');
-assert.ok(swJs.includes('lumio-csv-v1.2.1'), 'sw.js cache name must match lumio-csv-v1.2.1');
-console.log(`✔ Version 1.2.1 verified across package.json and sw.js`);
+assert.strictEqual(pkgJson.version, '1.2.2', 'package.json version must be 1.2.2');
+assert.ok(swJs.includes('lumio-csv-v1.2.2'), 'sw.js cache name must match lumio-csv-v1.2.2');
+console.log(`✔ Version 1.2.2 verified across package.json and sw.js`);
 
 console.log('=== ALL VIEW MODE & COLUMN ACTION TESTS PASSED SUCCESSFULLY! ===');

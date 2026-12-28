@@ -518,6 +518,34 @@ PED-1030;João Pedro Esteves;joao.esteves@email.com;02/03/2026;Hardware;Gabinete
       });
   }
 
+  /**
+   * Read CSV/TSV/TXT File object with automatic or explicit encoding detection
+   */
+  function readFileWithEncoding(file, requestedEncoding = 'auto') {
+    const reader = new FileReader();
+    reader.onload = (evt) => {
+      state.rawBuffer = evt.target.result;
+      const { text, encoding } = CsvEngine.detectAndDecodeBuffer(state.rawBuffer, requestedEncoding);
+      state.currentEncoding = encoding;
+
+      if (elements.selectEncoding) {
+        elements.selectEncoding.value = encoding;
+      }
+
+      loadCsvContent(text, file.name);
+
+      if (encoding === 'windows-1252') {
+        showToast('Codificação detectada: ANSI / Windows-1252 (Acentos preservados).');
+      } else if (encoding === 'utf-16le' || encoding === 'utf-16be') {
+        showToast(`Codificação detectada: ${encoding.toUpperCase()}.`);
+      }
+    };
+    reader.onerror = () => {
+      showToast('Erro ao ler arquivo do disco.');
+    };
+    reader.readAsArrayBuffer(file);
+  }
+
 
   /**
    * Recompute filtered dataset based on search, column quick-filters & active rules
@@ -2232,31 +2260,6 @@ PED-1030;João Pedro Esteves;joao.esteves@email.com;02/03/2026;Hardware;Gabinete
       if (!file) return;
       handleFileSelected(file);
     });
-
-    function readFileWithEncoding(file, requestedEncoding = 'auto') {
-      const reader = new FileReader();
-      reader.onload = (evt) => {
-        state.rawBuffer = evt.target.result;
-        const { text, encoding } = CsvEngine.detectAndDecodeBuffer(state.rawBuffer, requestedEncoding);
-        state.currentEncoding = encoding;
-
-        if (elements.selectEncoding) {
-          elements.selectEncoding.value = encoding;
-        }
-
-        loadCsvContent(text, file.name);
-
-        if (encoding === 'windows-1252') {
-          showToast('Codificação detectada: ANSI / Windows-1252 (Acentos preservados).');
-        } else if (encoding === 'utf-16le' || encoding === 'utf-16be') {
-          showToast(`Codificação detectada: ${encoding.toUpperCase()}.`);
-        }
-      };
-      reader.onerror = () => {
-        showToast('Erro ao ler arquivo do disco.');
-      };
-      reader.readAsArrayBuffer(file);
-    }
 
     // Encoding dropdown change
     elements.selectEncoding.addEventListener('change', (e) => {
